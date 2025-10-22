@@ -10,6 +10,7 @@ A multi-agent AI system that automatically aggregates notes from Slack, Google D
 - **Parallel Processing**: Fetches from all sources simultaneously for efficiency
 - **Graceful Degradation**: Continues working even if one source fails
 - **Deduplication**: Tracks timestamps to avoid processing the same content twice
+- **🆕 Arize Tracing**: Optional integration to monitor, trace, and debug all OpenAI API calls
 
 ## Prerequisites
 
@@ -112,13 +113,27 @@ This is the most involved setup as it requires OAuth credentials.
    ```
 3. Copy each Doc ID you want to monitor
 
-### 4. Create .env File
+### 4. Arize Tracing Setup (Optional but Recommended)
+
+Set up observability and tracing for your OpenAI calls. See **[ARIZE_SETUP.md](ARIZE_SETUP.md)** for complete instructions.
+
+Quick setup:
+1. Sign up at [arize.com](https://arize.com)
+2. Get your Space ID and API Key from Space Settings → API Keys
+3. Add them to your `.env` file (see below)
+
+### 5. Create .env File
 
 Create a `.env` file in the `notesync-agent/` directory:
 
 ```bash
 # OpenAI Configuration
 OPENAI_API_KEY=sk-your-openai-api-key-here
+
+# Arize Configuration (optional - for tracing and observability)
+ARIZE_SPACE_ID=your-arize-space-id-here
+ARIZE_API_KEY=your-arize-api-key-here
+ARIZE_PROJECT_NAME=notesync-agent
 
 # Slack Configuration
 SLACK_BOT_TOKEN=xoxb-your-slack-bot-token-here
@@ -147,8 +162,22 @@ LOOKBACK_HOURS=24
 - `GOOGLE_DOC_IDS`: Comma-separated list of Google Doc IDs
 - `GMAIL_LABELS`: Comma-separated list of Gmail labels to filter by
 - `GMAIL_ENABLED`: Set to `true` to enable Gmail integration
+- `ARIZE_SPACE_ID`, `ARIZE_API_KEY`: Optional - enables tracing and monitoring of OpenAI calls
+- `ARIZE_PROJECT_NAME`: Name for your project in Arize (default: notesync-agent)
 
 ## Running the Agent
+
+### Test Tracing Setup (Optional)
+
+If you configured Arize tracing, test it first:
+
+```bash
+python test_arize_tracing.py
+```
+
+This will verify your Arize credentials and send a test trace.
+
+### Start the Agent
 
 1. **First run** (will trigger OAuth flow):
 
@@ -168,6 +197,7 @@ The agent will:
 - Fetch messages from configured sources
 - Summarize them using AI
 - Write results to your Google Sheet
+- Send traces to Arize (if configured)
 - Continue running and checking every N minutes
 
 ## Output Schema
@@ -182,14 +212,16 @@ The Google Sheet will have these columns:
 
 ```
 notesync-agent/
-├── .env                    # Your configuration (create this)
-├── credentials.json        # Google OAuth credentials (download from GCP)
-├── token.json             # Generated after first OAuth (auto-created)
-├── last_sync.json         # Tracks last sync timestamps (auto-created)
-├── notesync.log           # Application logs (auto-created)
-├── requirements.txt       # Python dependencies
-├── config.py             # Configuration loader
-├── main.py              # Main orchestrator
+├── .env                       # Your configuration (create this)
+├── credentials.json           # Google OAuth credentials (download from GCP)
+├── token.json                # Generated after first OAuth (auto-created)
+├── last_sync.json            # Tracks last sync timestamps (auto-created)
+├── notesync.log              # Application logs (auto-created)
+├── requirements.txt          # Python dependencies
+├── config.py                # Configuration loader
+├── main.py                  # Main orchestrator
+├── test_arize_tracing.py   # Test script for Arize tracing
+├── ARIZE_SETUP.md          # Arize tracing setup guide
 ├── agents/
 │   ├── slack_agent.py
 │   ├── google_docs_agent.py
@@ -197,7 +229,8 @@ notesync-agent/
 │   ├── summarizer_agent.py
 │   └── sheets_agent.py
 └── utils/
-    └── logger.py
+    ├── logger.py
+    └── tracing.py          # Arize tracing instrumentation
 ```
 
 ## Troubleshooting

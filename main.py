@@ -13,10 +13,18 @@ from agents.sheets_agent import SheetsAgent
 from agents.roadmap_summarizer_agent import RoadmapSummarizerAgent
 from agents.roadmap_sheets_agent import RoadmapSheetsAgent
 from utils.logger import setup_logger, get_logger
+from utils.tracing import setup_arize_tracing
 
 # Setup main logger
 setup_logger()
 logger = get_logger('main')
+
+# Setup Arize tracing (must be done before OpenAI client initialization)
+setup_arize_tracing(
+    space_id=Config.ARIZE_SPACE_ID,
+    api_key=Config.ARIZE_API_KEY,
+    project_name=Config.ARIZE_PROJECT_NAME
+)
 
 class NoteSyncOrchestrator:
     """Main orchestrator for NoteSync agent."""

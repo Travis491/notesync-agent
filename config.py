@@ -11,6 +11,11 @@ class Config:
     # OpenAI
     OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
     
+    # Arize (for tracing and observability)
+    ARIZE_SPACE_ID = os.getenv('ARIZE_SPACE_ID')
+    ARIZE_API_KEY = os.getenv('ARIZE_API_KEY')
+    ARIZE_PROJECT_NAME = os.getenv('ARIZE_PROJECT_NAME', 'notesync-agent')
+    
     # Slack
     SLACK_BOT_TOKEN = os.getenv('SLACK_BOT_TOKEN')
     SLACK_CHANNEL_IDS = os.getenv('SLACK_CHANNEL_IDS', '').split(',')
